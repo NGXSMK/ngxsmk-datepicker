@@ -1,0 +1,97 @@
+name: GitHub Releases
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional specific tag to release (leave blank to backfill missing 3.0.x tags)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: github-releases
+  cancel-in-progress: false
+
+jobs:
+  publish-releases:
+    name: Create missing GitHub Releases
+    if: >-
+      github.ref_type == 'tag' ||
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.head_commit.added, '.github/workflows/release.yml') ||
+      contains(github.event.head_commit.modified, '.github/workflows/release.yml')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Create GitHub Releases for missing tags
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAGS=("${GITHUB_REF_NAME}")
+          elif [[ -n "${INPUT_TAG}" ]]; then
+            TAGS=("${INPUT_TAG}")
+          else
+            mapfile -t TAGS < <(git tag -l '3.0.*' --sort=version:refname)
+          fi
+
+          # Determine highest stable tag across the repo so older backfills are not marked latest
+          LATEST_STABLE="$(git tag -l '[0-9]*.[0-9]*.[0-9]*' --sort=-version:refname | grep -v -- '-' | head -n 1 || true)"
+
+          for TAG in "${TAGS[@]}"; do
+            [[ -z "${TAG}" ]] && continue
+            if ! [[ "${TAG}" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+              echo "Skipping non-semver tag: ${TAG}"
+              continue
+            fi
+
+            if gh release view "${TAG}" >/dev/null 2>&1; then
+              echo "Release already exists for ${TAG}; skipping."
+              continue
+            fi
+
+            TITLE="$(git tag -l --format='%(contents:subject)' "${TAG}" | head -n 1 || true)"
+            if [[ -z "${TITLE}" ]]; then
+              TITLE="v${TAG#v}"
+            fi
+
+            NOTES_FILE="$(mktemp)"
+            node scripts/extract-changelog-notes.cjs "${TAG}" > "${NOTES_FILE}"
+
+            ARGS=("release" "create" "${TAG}" "--title" "${TITLE}")
+            if [[ "${TAG}" == *-* ]]; then
+              ARGS+=("--prerelease" "--latest=false")
+            elif [[ "${TAG}" == "${LATEST_STABLE}" ]]; then
+              ARGS+=("--latest")
+            else
+              ARGS+=("--latest=false")
+            fi
+
+            if [[ -s "${NOTES_FILE}" ]]; then
+              ARGS+=("--notes-file" "${NOTES_FILE}")
+            else
+              ARGS+=("--generate-notes")
+            fi
+
+            echo "Creating GitHub Release for ${TAG} (${TITLE})..."
+            gh "${ARGS[@]}"
+            rm -f "${NOTES_FILE}"
+          done
