@@ -6910,6 +6910,13 @@ ngxsmk-datepicker:has(.ngxsmk-calendar-open) {
   }
 }
 
+@media (min-width: 1024px) {
+  /* Keep the input control interactive above the transparent desktop backdrop while the popover is open */
+  .ngxsmk-datepicker-wrapper.ngxsmk-calendar-open:not(.ngxsmk-inline-mode) .ngxsmk-input-wrapper-container {
+    z-index: var(--ngxsmk-z-popover, 2147483647);
+  }
+}
+
 @media (max-width: 1024px) {
 
   .ngxsmk-datepicker-wrapper.ngxsmk-calendar-open:not(.ngxsmk-inline-mode) .ngxsmk-backdrop,

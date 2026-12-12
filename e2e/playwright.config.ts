@@ -13,7 +13,15 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   timeout: 45_000,
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        ...(process.env['PW_CHANNEL'] ? { channel: process.env['PW_CHANNEL'] } : {}),
+      },
+    },
+  ],
   webServer: process.env.BASE_URL
     ? undefined
     : {
