@@ -1,6 +1,6 @@
 # Integration Guides
 
-**Last updated:** November 25, 2026 - **Release version:** v3.0.8
+**Last updated:** December 12, 2026 - **Release version:** v3.0.9
 
 This document provides integration examples for using ngxsmk-datepicker with popular frameworks and libraries.
 
@@ -28,7 +28,7 @@ Do not pass a theme object to the `[theme]` input; use `ThemeBuilderService` for
 
 ## Accessibility
 
-The datepicker is built with **accessibility in mind**: keyboard navigation (arrows, Enter, Escape, T/Y/N/W, etc.), ARIA roles and labels on interactive elements, and live regions for screen reader announcements. For keyboard shortcuts and ARIA options see [API.md – Keyboard Support](API.md#keyboard-support) and the ARIA-related inputs in the API reference.
+The datepicker is built with **accessibility in mind**: keyboard navigation (arrows, Enter, Escape, T/Y/N/W, etc.), ARIA roles and labels on interactive elements, and live regions for screen reader announcements. For keyboard shortcuts and ARIA options see [API.md ï¿½ Keyboard Support](API.md#keyboard-support) and the ARIA-related inputs in the API reference.
 
 ## Input sanitization and CSP
 

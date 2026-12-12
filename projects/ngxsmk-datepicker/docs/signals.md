@@ -1,6 +1,6 @@
 # Signals Integration Guide
 
-**Last updated:** November 25, 2026 - **Release version:** v3.0.8
+**Last updated:** December 12, 2026 - **Release version:** v3.0.9
 
 ngxsmk-datepicker is fully compatible with Angular Signals, providing seamless integration with both traditional reactive forms and modern signal-based patterns.
 

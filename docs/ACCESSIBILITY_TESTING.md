@@ -1,6 +1,6 @@
 # Accessibility Testing
 
-**Last updated:** November 25, 2026 - **Release version:** v3.0.8
+**Last updated:** December 12, 2026 - **Release version:** v3.0.9
 
 This document outlines the accessibility testing infrastructure integrated into the ngxsmk-datepicker library.
 

@@ -1,6 +1,6 @@
 # Installation options for ngxsmk-datepicker
 
-**Last updated:** November 25, 2026 - **Release version:** v3.0.8
+**Last updated:** December 12, 2026 - **Release version:** v3.0.9
 
 This document lists all supported ways to install `ngxsmk-datepicker` in your Angular project. The package is published to the npm registry and can also be installed via other package managers, from Git, from a local path, or via CDN (ESM).
 
@@ -14,7 +14,7 @@ The `ng add` schematic installs the package, adds the `luxon` peer dependency to
 
 ## Package managers (npm registry)
 
-Use `@latest` for the current published npm release. To pin the version covered by this guide once it is published, use `ngxsmk-datepicker@3.0.8`.
+Use `@latest` for the current published npm release. To pin the version covered by this guide once it is published, use `ngxsmk-datepicker@3.0.9`.
 
 | Method | Command |
 |--------|--------|
@@ -28,13 +28,13 @@ Use `@latest` for the current published npm release. To pin the version covered 
 You can install from the GitHub repository using a tag or branch:
 
 ```bash
-npm install github:NGXSMK/ngxsmk-datepicker#v3.0.8
+npm install github:NGXSMK/ngxsmk-datepicker#v3.0.9
 # or
-yarn add github:NGXSMK/ngxsmk-datepicker#v3.0.8
-pnpm add github:NGXSMK/ngxsmk-datepicker#v3.0.8
+yarn add github:NGXSMK/ngxsmk-datepicker#v3.0.9
+pnpm add github:NGXSMK/ngxsmk-datepicker#v3.0.9
 ```
 
-**Caveat:** This requires that the ref (e.g. `v3.0.8`) exists and that the built output is available (e.g. the tag includes a built `dist` or you have a postinstall that builds). If the repo does not ship built artifacts for that ref, clone the repo, run `npx ng build ngxsmk-datepicker` in the repo root, then use the [Local path](#local-path) method pointing at the built output.
+**Caveat:** This requires that the ref (e.g. `v3.0.9`) exists and that the built output is available (e.g. the tag includes a built `dist` or you have a postinstall that builds). If the repo does not ship built artifacts for that ref, clone the repo, run `npx ng build ngxsmk-datepicker` in the repo root, then use the [Local path](#local-path) method pointing at the built output.
 
 ## Local path
 
@@ -66,7 +66,7 @@ Use with ESM-aware setups (e.g. Vite, import maps). Not for classic `<script>` t
 If a tarball is attached to a [GitHub Release](https://github.com/NGXSMK/ngxsmk-datepicker/releases), you can install it with:
 
 ```bash
-npm install https://github.com/NGXSMK/ngxsmk-datepicker/releases/download/v3.0.8/ngxsmk-datepicker-3.0.8.tgz
+npm install https://github.com/NGXSMK/ngxsmk-datepicker/releases/download/v3.0.9/ngxsmk-datepicker-3.0.9.tgz
 ```
 
 (Replace the version and URL with the actual release asset if provided.)

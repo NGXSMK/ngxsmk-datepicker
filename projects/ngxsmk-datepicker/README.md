@@ -27,13 +27,13 @@
 
 ---
 
-**Last updated:** November 25, 2026 - **Release version:** v3.0.8
+**Last updated:** December 12, 2026 - **Release version:** v3.0.9
 
 ### **Overview**
 
 **ngxsmk-datepicker** is a high-performance, enterprise-ready date and range picker engineered for the modern Angular ecosystem (v17+). Built from the ground up with **Angular Signals**, it delivers a seamless, zoneless-ready experience for both desktop and mobile (Ionic) applications.
 
-> This documentation covers stable release `v3.0.8`. The npm package includes compiled `fesm2022` output and type declarations.
+> This documentation covers stable release `v3.0.9`. The npm package includes compiled `fesm2022` output and type declarations.
 >
 > **Earlier releases**: v2.3.x includes side-by-side **`calendars`**, **natural language input**, searchable **timezone selection dropdown UI**, dynamic range presets, and warning range highlighting. Versions **2.0.10** and **2.0.11** were broken and have been **unpublished**; use **v2.1.1+** or the version tagged `latest` on npm.
 
@@ -942,6 +942,10 @@ We welcome and appreciate contributions from the community! Whether it's reporti
 ## **📄 Changelog**
 
 For a full list of changes, please refer to the [CHANGELOG.md](https://github.com/NGXSMK/ngxsmk-datepicker/blob/main/CHANGELOG.md) file.
+
+### **v3.0.9**
+
+- Fixes input click activation with default `allowTyping = true` (#355), keeps the input interactive above the desktop backdrop, preserves spaces while typing, and publishes `"license": "MIT"` in the npm package metadata (#356).
 
 ### **v3.0.8**
 

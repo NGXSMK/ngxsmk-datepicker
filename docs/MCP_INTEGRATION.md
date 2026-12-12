@@ -1,6 +1,6 @@
 # 🤖 Model Context Protocol (MCP) & Multi-LLM AI Integration
 
-**Last updated:** November 25, 2026 - **Release version:** v3.0.8
+**Last updated:** December 12, 2026 - **Release version:** v3.0.9
 
 `ngxsmk-datepicker` provides comprehensive, standardized integration with all major AI ecosystems:
 - **Claude** (Anthropic Claude Desktop, Claude Code, Claude 3.5 Sonnet Tool Use)

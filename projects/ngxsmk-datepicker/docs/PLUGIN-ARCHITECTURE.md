@@ -1,6 +1,6 @@
 # Plugin Architecture
 
-**Last updated:** November 25, 2026 - **Release version:** v3.0.8
+**Last updated:** December 12, 2026 - **Release version:** v3.0.9
 
 ngxsmk-datepicker features a powerful **plugin architecture** that allows you to extend and customize the component's behavior without modifying its core code. This architecture is built on a **hook-based system** that provides extension points throughout the component's lifecycle.
 
@@ -28,33 +28,33 @@ The plugin architecture in ngxsmk-datepicker is designed around the concept of *
 
 ```
 +-------------------------------------------------------------+
-¦                    Datepicker Component                      ¦
-¦                                                              ¦
-¦  +------------------------------------------------------+  ¦
-¦  ¦              Core Component Logic                     ¦  ¦
-¦  ¦                                                       ¦  ¦
-¦  ¦  +----------+  +----------+  +----------+          ¦  ¦
-¦  ¦  ¦  Render  ¦  ¦ Validate ¦  ¦  Events  ¦          ¦  ¦
-¦  ¦  ¦  Hooks   ¦  ¦  Hooks   ¦  ¦  Hooks   ¦          ¦  ¦
-¦  ¦  +----------+  +----------+  +----------+          ¦  ¦
-¦  ¦       ¦             ¦             ¦                 ¦  ¦
-¦  ¦       +-------------+-------------+                 ¦  ¦
-¦  ¦                     ¦                               ¦  ¦
-¦  ¦              +------?------+                        ¦  ¦
-¦  ¦              ¦   Plugin    ¦                        ¦  ¦
-¦  ¦              ¦   Registry  ¦                        ¦  ¦
-¦  ¦              +-------------+                        ¦  ¦
-¦  ¦                     ¦                               ¦  ¦
-¦  +---------------------+-------------------------------+  ¦
-¦                        ¦                                   ¦
+ï¿½                    Datepicker Component                      ï¿½
+ï¿½                                                              ï¿½
+ï¿½  +------------------------------------------------------+  ï¿½
+ï¿½  ï¿½              Core Component Logic                     ï¿½  ï¿½
+ï¿½  ï¿½                                                       ï¿½  ï¿½
+ï¿½  ï¿½  +----------+  +----------+  +----------+          ï¿½  ï¿½
+ï¿½  ï¿½  ï¿½  Render  ï¿½  ï¿½ Validate ï¿½  ï¿½  Events  ï¿½          ï¿½  ï¿½
+ï¿½  ï¿½  ï¿½  Hooks   ï¿½  ï¿½  Hooks   ï¿½  ï¿½  Hooks   ï¿½          ï¿½  ï¿½
+ï¿½  ï¿½  +----------+  +----------+  +----------+          ï¿½  ï¿½
+ï¿½  ï¿½       ï¿½             ï¿½             ï¿½                 ï¿½  ï¿½
+ï¿½  ï¿½       +-------------+-------------+                 ï¿½  ï¿½
+ï¿½  ï¿½                     ï¿½                               ï¿½  ï¿½
+ï¿½  ï¿½              +------?------+                        ï¿½  ï¿½
+ï¿½  ï¿½              ï¿½   Plugin    ï¿½                        ï¿½  ï¿½
+ï¿½  ï¿½              ï¿½   Registry  ï¿½                        ï¿½  ï¿½
+ï¿½  ï¿½              +-------------+                        ï¿½  ï¿½
+ï¿½  ï¿½                     ï¿½                               ï¿½  ï¿½
+ï¿½  +---------------------+-------------------------------+  ï¿½
+ï¿½                        ï¿½                                   ï¿½
 +------------------------+-----------------------------------+
-                         ¦
-                         ¦
+                         ï¿½
+                         ï¿½
          +---------------+---------------+
-         ¦               ¦               ¦
+         ï¿½               ï¿½               ï¿½
     +----?----+    +----?----+    +----?----+
-    ¦ Plugin  ¦    ¦ Plugin  ¦    ¦ Plugin  ¦
-    ¦    A    ¦    ¦    B    ¦    ¦    C    ¦
+    ï¿½ Plugin  ï¿½    ï¿½ Plugin  ï¿½    ï¿½ Plugin  ï¿½
+    ï¿½    A    ï¿½    ï¿½    B    ï¿½    ï¿½    C    ï¿½
     +---------+    +---------+    +---------+
 ```
 

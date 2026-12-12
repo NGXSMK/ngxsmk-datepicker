@@ -2,7 +2,7 @@
 
 This roadmap outlines the planned features, improvements, and enhancements for ngxsmk-datepicker. We welcome community input and contributions!
 
-**Last updated:** November 25, 2026 - **Release version:** v3.0.8
+**Last updated:** December 12, 2026 - **Release version:** v3.0.9
 
 - **Model Context Protocol (MCP) Suite** — Standalone `@ngxsmk/datepicker-mcp` server with standardized tools, prompts, resources, and multi-LLM exports (Claude, Gemini, OpenAI).
 - **Datepicker UI AI Assistant Widget** — `[enableAi]`, `[aiPlaceholder]`, `[aiSuggestions]`, `[showAiSuggestions]`, and `[aiResolver]` (Promise/Observable) inputs with micro-spinner and `/` keyboard shortcut.

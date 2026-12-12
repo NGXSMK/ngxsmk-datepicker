@@ -2,11 +2,12 @@
 
 This document provides migration instructions for upgrading between major versions of ngxsmk-datepicker.
 
-**Last updated:** November 25, 2026 - **Release version:** v3.0.8
+**Last updated:** December 12, 2026 - **Release version:** v3.0.9
 
 ## Table of Contents
 
 - [Unreleased](#unreleased)
+- [v3.0.8 → v3.0.9](#v308---v309)
 - [v3.0.7 → v3.0.8](#v307---v308)
 - [v3.0.6 → v3.0.7](#v306---v307)
 - [v3.0.5 → v3.0.6](#v305---v306)
@@ -75,6 +76,10 @@ This document provides migration instructions for upgrading between major versio
 ### Behavior
 
 - **`autoApplyClose`**: `emitValue` now respects `shouldAutoClose()` (fixes [#325](https://github.com/NGXSMK/ngxsmk-datepicker/issues/325)). Default stays `false`. Apps that relied on the previous always-close-on-select bug should set `[autoApplyClose]="true"`.
+
+## v3.0.8 → v3.0.9
+
+No configuration changes or breaking API changes. Clicking directly inside the date input now opens the calendar popover with default `allowTyping = true` while keeping focus in the input for typing, and the published npm package now declares `"license": "MIT"` in its manifest.
 
 ## v3.0.7 → v3.0.8
 

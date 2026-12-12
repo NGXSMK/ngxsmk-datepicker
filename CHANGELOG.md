@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-**Last updated:** November 25, 2026 - **Release version:** v3.0.8
+**Last updated:** December 12, 2026 - **Release version:** v3.0.9
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -38,7 +38,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sheet drag handle; selection haptics default on (`enableHapticFeedback`); `enterkeyhint` / spellcheck off for typed entry.
 - **Native-phone motion**: iOS sheet spring (`cubic-bezier(0.32, 0.72, 0, 1)`) and Material 3 emphasized curves; host classes `ngxsmk-motion-ios` / `ngxsmk-motion-android`; backdrop fade, sheet slide, tap spring, dialog present aligned to ~400ms system timings (respects `prefers-reduced-motion` + `[animationConfig]`).
 
-## [3.0.8] - Pending npm publication
+## [3.0.9] - 2026-12-12
+
+### Fixed
+
+- **Input click activation ([#355](https://github.com/NGXSMK/ngxsmk-datepicker/issues/355))**: Clicking directly inside `<input class="ngxsmk-display-input">` now opens the calendar popover when closed (including with default `allowTyping = true`), keeps the popover open when clicking the input while already open, preserves input focus for typing, avoids closing the popover on unmodified blur, and closes the popover on `Escape`.
+- **Desktop backdrop stacking**: Kept `.ngxsmk-input-wrapper-container` above the transparent desktop backdrop while the popover is open so the input and action buttons remain directly clickable.
+- **Typing UX**: Stopped `Space` / `Enter` keydown propagation from `<input>` to `.ngxsmk-input-group` when typing, and preserved in-progress spaces in `onInputChange` (`sanitizeInput(..., { trim: false })`).
+- **npm license metadata ([#356](https://github.com/NGXSMK/ngxsmk-datepicker/issues/356))**: Added `"license": "MIT"` to `projects/ngxsmk-datepicker/package.json` and enforced both `manifest.license` and `package/LICENSE` in `scripts/verify-dist-tarball.cjs`.
+
+### Changed
+
+- Extracted input sanitization and masking helpers into `DatepickerParsingService`.
+- Re-enabled skipped unit test suites (`error-handling.spec.ts`, `ngxsmk-datepicker-edge-cases.spec.ts`, `performance.spec.ts`), cleaned up remaining ESLint `no-explicit-any` warnings in specs, merged duplicate CI test jobs, added tarball verification to CI, and added Playwright E2E regression coverage in `e2e/input-activation.spec.ts`.
+
+## [3.0.8] - 2026-11-25
 
 ### Fixed
 
