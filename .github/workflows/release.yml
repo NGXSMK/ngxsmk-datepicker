@@ -23,11 +23,6 @@ concurrency:
 jobs:
   publish-releases:
     name: Create missing GitHub Releases
-    if: >-
-      github.ref_type == 'tag' ||
-      github.event_name == 'workflow_dispatch' ||
-      contains(github.event.head_commit.added, '.github/workflows/release.yml') ||
-      contains(github.event.head_commit.modified, '.github/workflows/release.yml')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,6 +39,8 @@ jobs:
           INPUT_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
+
+          git fetch --tags --force
 
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             TAGS=("${GITHUB_REF_NAME}")
@@ -63,14 +60,19 @@ jobs:
               continue
             fi
 
-            if gh release view "${TAG}" >/dev/null 2>&1; then
-              echo "Release already exists for ${TAG}; skipping."
-              continue
-            fi
-
-            TITLE="$(git tag -l --format='%(contents:subject)' "${TAG}" | head -n 1 || true)"
+            TITLE="$(git for-each-ref --format='%(contents:subject)' "refs/tags/${TAG}" | head -n 1 || true)"
             if [[ -z "${TITLE}" ]]; then
               TITLE="v${TAG#v}"
+            fi
+
+            if EXISTING_TITLE="$(gh release view "${TAG}" --json name --jq '.name' 2>/dev/null)"; then
+              if [[ "${TITLE}" == v* && "${EXISTING_TITLE}" != "${TITLE}" ]]; then
+                echo "Updating release title for ${TAG}: ${TITLE}"
+                gh release edit "${TAG}" --title "${TITLE}"
+              else
+                echo "Release already exists for ${TAG}; skipping."
+              fi
+              continue
             fi
 
             NOTES_FILE="$(mktemp)"
