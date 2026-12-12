@@ -348,7 +348,7 @@ export class DatepickerParsingService {
    * Sanitizes user-typed input to strip HTML delimiters, script event handlers,
    * dangerous protocols, control characters, and quote/attribute injection characters.
    */
-  sanitizeInput(input: string): string {
+  sanitizeInput(input: string, options?: { trim?: boolean }): string {
     if (!input || typeof input !== 'string') {
       return '';
     }
@@ -359,7 +359,7 @@ export class DatepickerParsingService {
     // eslint-disable-next-line no-control-regex
     sanitized = sanitized.replaceAll(/[\u0000-\u001F\u007F]/g, '');
     sanitized = sanitized.replaceAll(/[`"'=]/g, '');
-    return sanitized.trim();
+    return options?.trim === false ? sanitized : sanitized.trim();
   }
 
   /**

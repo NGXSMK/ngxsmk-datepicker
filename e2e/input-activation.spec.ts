@@ -10,7 +10,7 @@ test.describe('Input click activation & typing (issue #355)', () => {
 
     const firstCard = page.locator('.demo-card').first();
     const input = firstCard.locator('input.ngxsmk-display-input');
-    const popover = page.locator('.ngxsmk-popover-container').first();
+    const popover = page.locator('.ngxsmk-popover-container:not(.ngxsmk-inline-container)');
 
     await expect(input).toBeVisible();
     await expect(popover).toBeHidden();
@@ -26,7 +26,7 @@ test.describe('Input click activation & typing (issue #355)', () => {
 
     // Typing spaces should not be blocked or close the popover
     await input.fill('');
-    await input.type('11 20 2026');
+    await input.pressSequentially('11 20 2026');
     await expect(input).toHaveValue('11 20 2026');
     await expect(popover).toBeVisible();
 

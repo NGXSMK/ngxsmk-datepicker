@@ -5139,14 +5139,14 @@ export class NgxsmkDatepickerComponent
    * For comprehensive sanitization, Angular's DomSanitizer should be used for
    * any HTML content, but for date/time strings, this level of sanitization is sufficient.
    */
-  private sanitizeInput(input: string): string {
-    return this.parsingService.sanitizeInput(input);
+  private sanitizeInput(input: string, options?: { trim?: boolean }): string {
+    return this.parsingService.sanitizeInput(input, options);
   }
 
   onInputChange(event: Event): void {
     if (!this.allowTyping) return;
     const input = event.target as HTMLInputElement;
-    const value = this.sanitizeInput(input.value);
+    const value = this.sanitizeInput(input.value, { trim: false });
 
     const maskPattern = this.effectiveInputMaskPattern();
     this.typedInputValue = maskPattern ? this.applyInputMask(value, maskPattern) : value;
