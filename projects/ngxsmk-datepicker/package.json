@@ -1,7 +1,8 @@
 {
   "name": "ngxsmk-datepicker",
-  "version": "3.0.8",
+  "version": "3.0.9",
   "description": "Lightweight, accessible date and range picker for Angular 17-21+. Standalone component, 100% Signals, SSR and zoneless-ready, time picker, Luxon i18n, and Angular Material alternative.",
+  "license": "MIT",
   "author": {
     "name": "Sachin Dilshan",
     "url": "https://www.sachindilshan.com/"

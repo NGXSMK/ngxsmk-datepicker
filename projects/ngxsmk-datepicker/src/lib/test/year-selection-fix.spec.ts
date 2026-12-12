@@ -9,7 +9,7 @@ import { NgxsmkDatepickerComponent } from '../ngxsmk-datepicker';
   template: ` <ngxsmk-datepicker [(ngModel)]="selectedDate" [mode]="mode" [minDate]="minDate" [maxDate]="maxDate" /> `,
 })
 class TestHostComponent {
-  selectedDate: any = null;
+  selectedDate: Date | { start: Date; end: Date } | null = null;
   mode: 'single' | 'year' = 'single';
   minDate: Date | null = null;
   maxDate: Date | null = null;
@@ -48,8 +48,9 @@ describe('Year Selection Fixes', () => {
     fixture.detectChanges();
 
     expect(host.selectedDate).toBeTruthy();
-    expect(host.selectedDate.start.getFullYear()).toBe(2026);
-    expect(host.selectedDate.end.getFullYear()).toBe(2026);
+    const range = host.selectedDate as { start: Date; end: Date };
+    expect(range.start.getFullYear()).toBe(2026);
+    expect(range.end.getFullYear()).toBe(2026);
   });
 
   it('should disable years outside minDate and maxDate', () => {

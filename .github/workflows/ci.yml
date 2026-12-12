@@ -41,7 +41,7 @@ jobs:
           --include=lib/utils/timezone.utils.spec.ts
 
   focus-ring:
-    name: Browser focus ring regression
+    name: Browser E2E regressions
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +52,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build -- ngxsmk-datepicker --configuration development
-      - run: npm run e2e -- focus-ring.spec.ts
+      - run: npm run e2e -- focus-ring.spec.ts input-activation.spec.ts
 
   lint:
     name: Lint
@@ -79,19 +79,7 @@ jobs:
       - run: npm run format:check
 
   test:
-    name: Test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-      - run: npm ci
-      - run: npm test -- --watch=false --browsers=ChromeHeadless
-
-  test-coverage:
-    name: Test (coverage)
+    name: Test & coverage
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -114,6 +102,8 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run build:optimized
+      - name: Copy publish assets & verify tarball
+        run: npm run prepublish:copy-assets && npm run verify:dist-tarball
       - name: Bundle size budget
         run: npm run check:bundle-budget
         env:

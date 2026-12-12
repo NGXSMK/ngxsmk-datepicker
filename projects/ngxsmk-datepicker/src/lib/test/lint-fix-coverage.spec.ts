@@ -1,9 +1,17 @@
 import { NgxsmkDatepickerComponent } from '../ngxsmk-datepicker';
 
+interface DecoratorTarget {
+  decorators: Array<{ args: Array<{ providers: unknown[] }> }>;
+}
+
 describe('NgxsmkDatepickerComponent Coverage Boost', () => {
   it('should patch metadata providers arrays', () => {
-    const patchMetadataArrays = (NgxsmkDatepickerComponent as any)._patchMetadataArrays;
-    const target: any = {
+    const patchMetadataArrays = (
+      NgxsmkDatepickerComponent as unknown as {
+        _patchMetadataArrays: (target: DecoratorTarget, token: unknown, provider: unknown) => void;
+      }
+    )._patchMetadataArrays;
+    const target: DecoratorTarget = {
       decorators: [{ args: [{ providers: [] }] }],
     };
     patchMetadataArrays(target, 'TOKEN', 'PROVIDER');
@@ -12,17 +20,20 @@ describe('NgxsmkDatepickerComponent Coverage Boost', () => {
 
   it('should handle material support static call on metadata-only mock', () => {
     class MockComp {
-      static decorators: any[] = [{ args: [{ providers: [] }] }];
+      static decorators: Array<{ args: Array<{ providers: unknown[] }> }> = [{ args: [{ providers: [] }] }];
     }
     const token = { toString: () => 'MatFormFieldControl' };
     expect(() => NgxsmkDatepickerComponent.withMaterialSupport(token, MockComp)).not.toThrow();
-    expect((MockComp.decorators[0].args[0].providers as any[]).length).toBeGreaterThan(0);
+    expect(MockComp.decorators[0].args[0].providers.length).toBeGreaterThan(0);
   });
 
   it('should detect environment-specific features gracefully', () => {
     // Check if private method doesn't crash
-    const comp = Object.create(NgxsmkDatepickerComponent.prototype);
-    (comp as any).touchService = { handleDateCellTouchStart: () => {} }; // Mock touchService if needed
-    expect(() => (comp as any).isIonicEnvironment()).not.toThrow();
+    const comp = Object.create(NgxsmkDatepickerComponent.prototype) as {
+      touchService: { handleDateCellTouchStart: () => void };
+      isIonicEnvironment: () => boolean;
+    };
+    comp.touchService = { handleDateCellTouchStart: () => {} }; // Mock touchService if needed
+    expect(() => comp.isIonicEnvironment()).not.toThrow();
   });
 });

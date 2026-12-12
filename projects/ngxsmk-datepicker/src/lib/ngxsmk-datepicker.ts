@@ -3763,7 +3763,12 @@ export class NgxsmkDatepickerComponent
 
   private shouldSkipClickToggle(event: Event): boolean {
     const target = event.target as HTMLElement;
-    if (this.allowTyping && target?.tagName === 'INPUT' && target.classList.contains('ngxsmk-display-input')) {
+    if (
+      this.allowTyping &&
+      this.isCalendarOpen &&
+      target?.tagName === 'INPUT' &&
+      target.classList.contains('ngxsmk-display-input')
+    ) {
       return true;
     }
     if (target?.closest('.ngxsmk-clear-button')) return true;
@@ -5134,35 +5139,14 @@ export class NgxsmkDatepickerComponent
    * For comprehensive sanitization, Angular's DomSanitizer should be used for
    * any HTML content, but for date/time strings, this level of sanitization is sufficient.
    */
-  private sanitizeInput(input: string): string {
-    if (!input || typeof input !== 'string') {
-      return '';
-    }
-
-    // Remove HTML tag delimiters
-    let sanitized = input.replaceAll(/[<>]/g, '');
-
-    // Remove script event handlers (onerror, onclick, onload, etc.)
-    sanitized = sanitized.replaceAll(/on\w+\s*=/gi, '');
-
-    // Remove dangerous protocols (javascript:, vbscript:, data:)
-    sanitized = sanitized.replaceAll(/\b(?:javascript|vbscript|data)\s*:/gi, '');
-
-    // Remove control characters
-    // eslint-disable-next-line no-control-regex
-    sanitized = sanitized.replaceAll(/[\u0000-\u001F\u007F]/g, '');
-
-    // Remove quotes/backticks/equals to prevent attribute injection
-    sanitized = sanitized.replaceAll(/[`"'=]/g, '');
-
-    // Trim whitespace
-    return sanitized.trim();
+  private sanitizeInput(input: string, options?: { trim?: boolean }): string {
+    return this.parsingService.sanitizeInput(input, options);
   }
 
   onInputChange(event: Event): void {
     if (!this.allowTyping) return;
     const input = event.target as HTMLInputElement;
-    const value = this.sanitizeInput(input.value);
+    const value = this.sanitizeInput(input.value, { trim: false });
 
     const maskPattern = this.effectiveInputMaskPattern();
     this.typedInputValue = maskPattern ? this.applyInputMask(value, maskPattern) : value;
@@ -5200,6 +5184,14 @@ export class NgxsmkDatepickerComponent
     this.isTyping = false;
     const input = event.target as HTMLInputElement;
     const value = this.sanitizeInput(input.value);
+
+    // If the user did not edit the text (e.g., clicked the input to open the calendar
+    // and then clicked a day cell), avoid calling clearValue() or re-parsing.
+    if (value === this.sanitizeInput(this.displayValue || '')) {
+      this.showNaturalLanguagePreview = false;
+      this.scheduleChangeDetection();
+      return;
+    }
 
     if (!value) {
       this.clearValue();
@@ -5280,6 +5272,7 @@ export class NgxsmkDatepickerComponent
     const keyboardEvent = event as KeyboardEvent;
     if (!this.allowTyping) {
       if (keyboardEvent.key === 'Enter' || keyboardEvent.key === ' ') {
+        keyboardEvent.stopPropagation();
         this.toggleCalendar(keyboardEvent);
         if (keyboardEvent.key === ' ') {
           keyboardEvent.preventDefault();
@@ -5288,8 +5281,16 @@ export class NgxsmkDatepickerComponent
       return;
     }
 
+    if (keyboardEvent.key === ' ') {
+      // Allow typing spaces (e.g. "07 Dec 2026" or "next friday") without
+      // bubbling up to .ngxsmk-input-group's (keydown.space) toggle handler.
+      keyboardEvent.stopPropagation();
+      return;
+    }
+
     if (keyboardEvent.key === 'Enter') {
       keyboardEvent.preventDefault();
+      keyboardEvent.stopPropagation();
       const input = keyboardEvent.target as HTMLInputElement;
       const value = this.sanitizeInput(input.value);
 
@@ -5337,6 +5338,9 @@ export class NgxsmkDatepickerComponent
     } else if (keyboardEvent.key === 'Escape') {
       this.typedInputValue = this.displayValue;
       this.showNaturalLanguagePreview = false;
+      if (this.isCalendarOpen) {
+        this.closeCalendarWithFocusRestore({ restoreFocus: false });
+      }
       const input = keyboardEvent.target as HTMLInputElement;
       input.blur();
       this.scheduleChangeDetection();
@@ -5349,47 +5353,11 @@ export class NgxsmkDatepickerComponent
    * otherwise a set `displayFormat` keeps masking on for backward compatibility.
    */
   private effectiveInputMaskPattern(): string | null {
-    if (typeof this.inputMask === 'string' && this.inputMask.length > 0) {
-      return this.inputMask;
-    }
-    if (this.inputMask === true || (this.inputMask as unknown) === '') {
-      return this.displayFormat ?? 'MM/DD/YYYY';
-    }
-    return this.displayFormat ?? null;
+    return this.parsingService.resolveInputMaskPattern(this.inputMask, this.displayFormat);
   }
 
   private applyInputMask(value: string, format: string): string {
-    const digits = value.replaceAll(/[^\d]/g, '');
-    let masked = '';
-    let digitIndex = 0;
-    let i = 0;
-
-    while (i < format.length && digitIndex < digits.length) {
-      if (format.substring(i, i + 4) === 'YYYY') {
-        const yearDigits = digits.substring(digitIndex, digitIndex + 4);
-        masked += yearDigits;
-        digitIndex += yearDigits.length;
-        i += 4;
-      } else if (
-        format.substring(i, i + 2) === 'YY' ||
-        format.substring(i, i + 2) === 'MM' ||
-        format.substring(i, i + 2) === 'DD' ||
-        format.substring(i, i + 2) === 'HH' ||
-        format.substring(i, i + 2) === 'hh' ||
-        format.substring(i, i + 2) === 'mm' ||
-        format.substring(i, i + 2) === 'ss'
-      ) {
-        const tokenDigits = digits.substring(digitIndex, digitIndex + 2);
-        masked += tokenDigits;
-        digitIndex += tokenDigits.length;
-        i += 2;
-      } else {
-        masked += format[i];
-        i++;
-      }
-    }
-
-    return masked;
+    return this.parsingService.applyInputMask(value, format);
   }
 
   private isValidDate(date: Date): boolean {
@@ -7250,7 +7218,11 @@ export class NgxsmkDatepickerComponent
 
     const popoverRef = this.getActualPopoverContainer();
     if (popoverRef) {
-      this.focusTrapCleanup = this.focusTrapService.trapFocus(new ElementRef(popoverRef));
+      const inputEl = this.datepickerInput?.customInput?.nativeElement;
+      const keepInputFocus = Boolean(this.allowTyping && inputEl && document.activeElement === inputEl);
+      this.focusTrapCleanup = this.focusTrapService.trapFocus(new ElementRef(popoverRef), {
+        autoFocus: !keepInputFocus,
+      });
     }
   }
 

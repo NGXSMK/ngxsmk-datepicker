@@ -10,7 +10,7 @@ import { generateWeekDaysFull } from '../utils/calendar.utils';
   template: ` <ngxsmk-datepicker [(ngModel)]="selectedDate" [mode]="mode" [showOtherMonths]="showOtherMonths" /> `,
 })
 class TestHostComponent {
-  selectedDate: any = null;
+  selectedDate: Date | { start: Date; end: Date } | null = null;
   mode: 'single' | 'range' = 'single';
   showOtherMonths = false;
 }
