@@ -344,6 +344,74 @@ export class DatepickerParsingService {
       .replace(/A/g, ampm);
   }
 
+  /**
+   * Sanitizes user-typed input to strip HTML delimiters, script event handlers,
+   * dangerous protocols, control characters, and quote/attribute injection characters.
+   */
+  sanitizeInput(input: string): string {
+    if (!input || typeof input !== 'string') {
+      return '';
+    }
+
+    let sanitized = input.replaceAll(/[<>]/g, '');
+    sanitized = sanitized.replaceAll(/on\w+\s*=/gi, '');
+    sanitized = sanitized.replaceAll(/\b(?:javascript|vbscript|data)\s*:/gi, '');
+    // eslint-disable-next-line no-control-regex
+    sanitized = sanitized.replaceAll(/[\u0000-\u001F\u007F]/g, '');
+    sanitized = sanitized.replaceAll(/[`"'=]/g, '');
+    return sanitized.trim();
+  }
+
+  /**
+   * Resolves the active input mask pattern, or null when masking is disabled.
+   */
+  resolveInputMaskPattern(inputMask: boolean | string, displayFormat?: string): string | null {
+    if (typeof inputMask === 'string' && inputMask.length > 0) {
+      return inputMask;
+    }
+    if (inputMask === true || (inputMask as unknown) === '') {
+      return displayFormat ?? 'MM/DD/YYYY';
+    }
+    return displayFormat ?? null;
+  }
+
+  /**
+   * Formats raw typed digits against a date/time mask pattern (YYYY, YY, MM, DD, HH, hh, mm, ss).
+   */
+  applyInputMask(value: string, format: string): string {
+    const digits = value.replaceAll(/[^\d]/g, '');
+    let masked = '';
+    let digitIndex = 0;
+    let i = 0;
+
+    while (i < format.length && digitIndex < digits.length) {
+      if (format.substring(i, i + 4) === 'YYYY') {
+        const yearDigits = digits.substring(digitIndex, digitIndex + 4);
+        masked += yearDigits;
+        digitIndex += yearDigits.length;
+        i += 4;
+      } else if (
+        format.substring(i, i + 2) === 'YY' ||
+        format.substring(i, i + 2) === 'MM' ||
+        format.substring(i, i + 2) === 'DD' ||
+        format.substring(i, i + 2) === 'HH' ||
+        format.substring(i, i + 2) === 'hh' ||
+        format.substring(i, i + 2) === 'mm' ||
+        format.substring(i, i + 2) === 'ss'
+      ) {
+        const tokenDigits = digits.substring(digitIndex, digitIndex + 2);
+        masked += tokenDigits;
+        digitIndex += tokenDigits.length;
+        i += 2;
+      } else {
+        masked += format[i];
+        i++;
+      }
+    }
+
+    return masked;
+  }
+
   private formatDate(date: Date, format?: string, locale?: string): string {
     try {
       return this.datePipe.transform(date, format || 'mediumDate', undefined, locale) || '';

@@ -63,6 +63,10 @@ const manifestTargets = new Set([
 manifestTargets.delete(null);
 
 let ok = true;
+if (typeof manifest.license !== 'string' || !manifest.license.trim()) {
+  console.error('[verify-dist-tarball] Dist package manifest is missing a valid "license" field.');
+  ok = false;
+}
 for (const relPath of manifestTargets) {
   const absPath = path.join(distRoot, relPath);
   if (!fs.existsSync(absPath)) {
@@ -87,6 +91,10 @@ const listing = run(`tar -tzf "${tgzName}"`)
   .map((entry) => entry.trim())
   .filter(Boolean);
 const tarEntries = new Set(listing);
+if (!tarEntries.has('package/LICENSE')) {
+  console.error('[verify-dist-tarball] Missing LICENSE file in tarball: package/LICENSE');
+  ok = false;
+}
 for (const relPath of manifestTargets) {
   const tarPath = `package/${relPath}`;
   if (!tarEntries.has(tarPath)) {

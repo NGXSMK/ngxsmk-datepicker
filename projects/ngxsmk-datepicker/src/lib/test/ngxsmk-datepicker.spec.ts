@@ -79,12 +79,12 @@ class CalendarMonthViewStubComponent {
   @Output() dateClick = new EventEmitter<Date>();
   @Output() dateHover = new EventEmitter<Date>();
   @Output() dateFocus = new EventEmitter<unknown>();
-  @Output() swipeStart = new EventEmitter<any>();
-  @Output() swipeMove = new EventEmitter<any>();
-  @Output() swipeEnd = new EventEmitter<any>();
-  @Output() touchStart = new EventEmitter<any>();
-  @Output() touchMove = new EventEmitter<any>();
-  @Output() touchEnd = new EventEmitter<any>();
+  @Output() swipeStart = new EventEmitter<unknown>();
+  @Output() swipeMove = new EventEmitter<unknown>();
+  @Output() swipeEnd = new EventEmitter<unknown>();
+  @Output() touchStart = new EventEmitter<unknown>();
+  @Output() touchMove = new EventEmitter<unknown>();
+  @Output() touchEnd = new EventEmitter<unknown>();
 }
 
 @Component({
@@ -259,7 +259,7 @@ describe('NgxsmkDatepickerComponent', () => {
           calculate: (t: Date) => ({ start: t, end: t }),
         },
       ];
-      (component as any).updateRangesArray();
+      (component as unknown as { updateRangesArray: () => void }).updateRangesArray();
       expect(component.rangesArray.length).toBeGreaterThan(0);
       expect(component.rangesArray[0].key).toBe('Test Preset');
     });

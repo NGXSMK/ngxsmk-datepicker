@@ -165,4 +165,109 @@ describe('NgxsmkDatepickerComponent — open/close regression matrix', () => {
       expect(component.startDate!.getTime()).toBe(component.endDate!.getTime());
     }));
   });
+
+  describe('input click activation (issue #355)', () => {
+    it('opens the calendar when clicking directly on the input with default allowTyping=true', fakeAsync(() => {
+      expect(component.allowTyping).toBe(true);
+      expect(component.isCalendarOpen).toBe(false);
+
+      const input = fixture.nativeElement.querySelector('input.ngxsmk-display-input') as HTMLInputElement;
+      expect(input).toBeTruthy();
+
+      input.focus();
+      input.click();
+      tick(100);
+      fixture.detectChanges();
+
+      expect(component.isCalendarOpen).toBe(true);
+    }));
+
+    it('keeps the calendar open when clicking the input again while already open and allowTyping=true', fakeAsync(() => {
+      const input = fixture.nativeElement.querySelector('input.ngxsmk-display-input') as HTMLInputElement;
+      input.focus();
+      input.click();
+      tick(400);
+      fixture.detectChanges();
+      expect(component.isCalendarOpen).toBe(true);
+
+      input.click();
+      tick(100);
+      fixture.detectChanges();
+      expect(component.isCalendarOpen).toBe(true);
+    }));
+
+    it('does not close the calendar on blur when input text was not modified', fakeAsync(() => {
+      const input = fixture.nativeElement.querySelector('input.ngxsmk-display-input') as HTMLInputElement;
+      input.focus();
+      input.click();
+      tick(100);
+      fixture.detectChanges();
+      expect(component.isCalendarOpen).toBe(true);
+
+      input.dispatchEvent(new FocusEvent('blur'));
+      tick(100);
+      fixture.detectChanges();
+      expect(component.isCalendarOpen).toBe(true);
+    }));
+
+    it('toggles open and closed on input click when allowTyping=false', fakeAsync(() => {
+      component.allowTyping = false;
+      fixture.detectChanges();
+
+      const input = fixture.nativeElement.querySelector('input.ngxsmk-display-input') as HTMLInputElement;
+      input.click();
+      tick(400);
+      fixture.detectChanges();
+      expect(component.isCalendarOpen).toBe(true);
+
+      input.click();
+      tick(100);
+      fixture.detectChanges();
+      expect(component.isCalendarOpen).toBe(false);
+    }));
+
+    it('closes the calendar when pressing Escape in the focused input', fakeAsync(() => {
+      const input = fixture.nativeElement.querySelector('input.ngxsmk-display-input') as HTMLInputElement;
+      input.focus();
+      input.click();
+      tick(100);
+      fixture.detectChanges();
+      expect(component.isCalendarOpen).toBe(true);
+
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      tick(100);
+      fixture.detectChanges();
+      expect(component.isCalendarOpen).toBe(false);
+    }));
+
+    it('does not block Space or toggle the calendar when typing spaces in the input', fakeAsync(() => {
+      const input = fixture.nativeElement.querySelector('input.ngxsmk-display-input') as HTMLInputElement;
+      input.focus();
+      expect(component.isCalendarOpen).toBe(false);
+
+      const spaceEvent = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+      input.dispatchEvent(spaceEvent);
+      tick(100);
+      fixture.detectChanges();
+
+      expect(spaceEvent.defaultPrevented).toBe(false);
+      expect(component.isCalendarOpen).toBe(false);
+    }));
+
+    it('does not toggle the calendar when pressing Enter to commit a typed date', fakeAsync(() => {
+      const input = fixture.nativeElement.querySelector('input.ngxsmk-display-input') as HTMLInputElement;
+      input.focus();
+      input.value = '06/15/2025';
+      expect(component.isCalendarOpen).toBe(false);
+
+      const enterEvent = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+      input.dispatchEvent(enterEvent);
+      tick(100);
+      fixture.detectChanges();
+
+      expect(enterEvent.defaultPrevented).toBe(true);
+      expect(component.isCalendarOpen).toBe(false);
+      expect(component.selectedDate).toBeTruthy();
+    }));
+  });
 });

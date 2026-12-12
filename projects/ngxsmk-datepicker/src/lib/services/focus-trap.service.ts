@@ -27,7 +27,7 @@ export class FocusTrapService implements OnDestroy {
   /**
    * Trap focus within an element and restore focus on cleanup
    */
-  trapFocus(elementRef: ElementRef<HTMLElement>): () => void {
+  trapFocus(elementRef: ElementRef<HTMLElement>, options?: { autoFocus?: boolean }): () => void {
     if (!this.isBrowser || !elementRef?.nativeElement) {
       return () => {};
     }
@@ -66,11 +66,13 @@ export class FocusTrapService implements OnDestroy {
       previousActiveElement,
     });
 
-    const firstFocusable = this.getFirstFocusable(element);
-    if (firstFocusable) {
-      requestAnimationFrame(() => {
-        firstFocusable.focus();
-      });
+    if (options?.autoFocus !== false) {
+      const firstFocusable = this.getFirstFocusable(element);
+      if (firstFocusable) {
+        requestAnimationFrame(() => {
+          firstFocusable.focus();
+        });
+      }
     }
 
     return () => {
